@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دراجتي - منصة الدراجات النارية السورية</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="logo">🏍️ دراجـ<span>ـتي</span></div>
+            <select id="roleSelect" class="role-switcher" onchange="changeRole()">
+                <option value="user">👤 حساب فردي</option>
+                <option value="showroom">🏢 صاحب معرض</option>
+                <option value="agency">🏭 وكالة / مركز قطع</option>
+                <option value="distributor">🔒 موزع عام (جملة)</option>
+                <option value="maintenance">🔧 مركز صيانة</option>
+                <option value="admin">🛡️ الإدارة (Admin)</option>
+            </select>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="globalSearch" placeholder="ابحث عن دراجة أو قطعة..." onkeyup="handleGlobalSearch()">
+            <select id="cityFilter" onchange="renderAll()">
+                <option value="all">كل المحافظات (14)</option>
+                <option value="دمشق">دمشق</option>
+                <option value="ريف دمشق">ريف دمشق</option>
+                <option value="حلب">حلب</option>
+                <option value="حمص">حمص</option>
+                <option value="حماة">حماة</option>
+                <option value="اللاذقية">اللاذقية</option>
+                <option value="طرطوس">طرطوس</option>
+                <option value="إدلب">إدلب</option>
+                <option value="درعا">درعا</option>
+                <option value="السويداء">السويداء</option>
+                <option value="القنيطرة">القنيطرة</option>
+                <option value="دير الزور">دير الزور</option>
+                <option value="الحسكة">الحسكة</option>
+                <option value="الرقة">الرقة</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="role-banner">
+            <span>الصلاحية الحالية: <strong id="currentRoleName">حساب فردي</strong></span>
+            <span class="badge" style="background: var(--primary); color: white;">مفعّل</span>
+        </div>
+
+        <div id="sec-home" class="section active">
+            <div class="main-grid">
+                <div class="main-card" onclick="openSection('sec-showrooms')"><span class="icon">🏢</span><h3>المعارض</h3></div>
+                <div class="main-card" onclick="openSection('sec-buy-bike')"><span class="icon">🛒</span><h3>شراء دراجة</h3></div>
+                <div class="main-card" onclick="openSection('sec-sell-bike')"><span class="icon">🏍️</span><h3>بيع دراجة</h3></div>
+                <div class="main-card" onclick="openSection('sec-maintenance')"><span class="icon">🔧</span><h3>صيانة</h3></div>
+                <div class="main-card full-width" onclick="openSection('sec-parts')"><span class="icon">⚙️</span><h3>بيع وشراء قطع الغيار (الكتالوج الشامل)</h3></div>
+            </div>
+            <h3 style="margin-bottom: 10px;">⭐ إعلانات الدراجات المميزة</h3>
+            <div id="featuredBikesContainer"></div>
+        </div>
+
+        <div id="sec-showrooms" class="section">
+            <div class="section-header"><h3>🏢 المعارض المعتمدة</h3><button class="back-btn" onclick="openSection('sec-home')">رجوع</button></div>
+            <div id="showroomsList"></div>
+        </div>
+
+        <div id="sec-buy-bike" class="section">
+            <div class="section-header"><h3>🛒 سوق الدراجات</h3><button class="back-btn" onclick="openSection('sec-home')">رجوع</button></div>
+            <div class="filters">
+                <select id="bikeConditionFilter" onchange="renderBikes()">
+                    <option value="all">كل الحالات</option>
+                    <option value="جديدة">جديدة</option>
+                    <option value="مستعمل - معدل">مستعمل - معدل</option>
+                    <option value="جاهز بنسبة 90%">جاهز بنسبة 90%</option>
+                </select>
+                <input type="number" id="maxPriceFilter" placeholder="أعلى سعر (ل.س)" onkeyup="renderBikes()">
+            </div>
+            <div id="bikesList"></div>
+        </div>
+
+        <div id="sec-sell-bike" class="section">
+            <div class="section-header"><h3>🏍️ نشر إعلان دراجة</h3><button class="back-btn" onclick="openSection('sec-home')">رجوع</button></div>
+            <div class="card">
+                <div class="form-group"><label>نوع الدراجة</label><input type="text" id="newBikeName" placeholder="مثال: بارت 150"></div>
+                <div class="form-group"><label>السعر (ل.س)</label><input type="number" id="newBikePrice" placeholder="مثال: 10000000"></div>
+                <div class="form-group"><label>نوع الإعلان (Sham Cash)</label>
+                    <select id="newBikeAdType">
+                        <option value="normal">إعلان عادي (10,000 ل.س)</option>
+                        <option value="featured">إعلان مميز لأسبوع (25,000 ل.س)</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="submitNewBike()">متابعة للدفع عبر Sham Cash</button>
+            </div>
+        </div>
+        <div id="sec-parts" class="section">
+            <div class="section-header"><h3>⚙️ سوق قطع الغيار</h3><button class="back-btn" onclick="openSection('sec-home')">رجوع</button></div>
+            <div id="distributorAccessBox" class="card" style="display: none; background: #fef2f2; border: 1px solid var(--primary); justify-content: space-between; align-items: center;">
+                <span>🔒 <strong>بوابة الموزعين العامين (جملة)</strong></span>
+                <button class="btn btn-primary" style="flex:0; padding: 6px 12px;" onclick="alert('مرحباً بك في أسعار الجملة للموزعين العامين!')">دخول</button>
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <button id="tabAgencies" class="btn btn-primary" onclick="switchPartsTab('agencies')">الوكالات والمراكز</button>
+                <button id="tabIndividuals" class="btn btn-call" onclick="switchPartsTab('individuals')">قطع الأفراد</button>
+            </div>
+            <button class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="openModal('sellIndPartModal')">➕ بيع قطعة أفرادية مستعملة (5,000 ل.س)</button>
+            <div class="parts-categories">
+                <div class="cat-box active" onclick="filterPartCategory('all', this)">الكل (27 قسم)</div>
+                <div class="cat-box" onclick="filterPartCategory('قطع الماكينة', this)">⚙️ الماكينة</div>
+                <div class="cat-box" onclick="filterPartCategory('الكهربائيات', this)">⚡ كهربائيات</div>
+                <div class="cat-box" onclick="filterPartCategory('الأماتوصورات', this)">🔩 أماتصورات</div>
+                <div class="cat-box" onclick="filterPartCategory('الجنوطة والدواليب', this)">🛞 دواليب</div>
+                <div class="cat-box accessory" onclick="filterPartCategory('زينة وإكسسوارات', this)">✨ زينة</div>
+            </div>
+            <div class="filters">
+                <select id="partCCFilter" onchange="renderParts()">
+                    <option value="all">كل السعات (CC)</option>
+                    <option value="125 CC">125 CC</option>
+                    <option value="150 CC">150 CC</option>
+                    <option value="175/200 CC">175 / 200 CC</option>
+                </select>
+                <select id="partStateFilter" onchange="renderParts()">
+                    <option value="all">كل الحالات</option>
+                    <option value="جديد">جديد</option>
+                    <option value="مستعمل">مستعمل</option>
+                    <option value="فك أساسي">فك أساسي</option>
+                </select>
+            </div>
+            <div id="partsList"></div>
+        </div>
+
+        <div id="sec-maintenance" class="section">
+            <div class="section-header"><h3>🔧 مراكز الصيانة</h3><button class="back-btn" onclick="openSection('sec-home')">رجوع</button></div>
+            <div class="filters">
+                <select id="maintTypeFilter" onchange="renderMaintenance()">
+                    <option value="all">كل التخصصات</option>
+                    <option value="ميكانيكي">ميكانيكي</option>
+                    <option value="كهربائي">كهربائي</option>
+                    <option value="كومجي">كومجي</option>
+                </select>
+            </div>
+            <div id="maintenanceList"></div>
+        </div>
+
+        <div id="sec-dashboard" class="section">
+            <div class="section-header"><h3>👤 لوحتي والاشتراكات</h3><button class="back-btn" onclick="openSection('sec-home')">رجوع</button></div>
+            <div class="card">
+                <h4>📊 المزامنة مع برنامج الأمين</h4>
+                <p style="font-size:0.85rem; color:var(--gray); margin: 5px 0 10px;">ارفع ملف الإكسل لتحديث الكميات والأسعار فوراً.</p>
+                <input type="file" id="ameenFile" accept=".xlsx,.xls,.csv" style="margin-bottom: 10px;">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="simulateAmeenSync()">تحديث من الأمين</button>
+                    <button class="btn btn-call" onclick="openModal('addPartModal')">+ إضافة قطعة</button>
+                </div>
+            </div>
+            <div class="card">
+                <h4>💳 تجديد الاشتراك (Sham Cash)</h4>
+                <p style="font-size:0.85rem; margin: 5px 0 10px;">محفظة الإدارة: <strong>0999-888-777</strong></p>
+                <button class="btn btn-primary" onclick="openShamCashModal(40000, 'تجديد اشتراك شهري')">إرسال إشعار تحويل</button>
+            </div>
+            <div id="adminPanelCard" class="card" style="display: none; border: 2px solid var(--dark);">
+                <h4>🛡️ لوحة الإدارة (Admin)</h4>
+                <div style="background: #f9fafb; padding: 10px; border-radius: 8px; margin-top: 8px; font-size:0.85rem;">
+                    <strong>طلب توثيق وكالة الشهباء - حلب</strong><br>رقم شام كاش: #SH-994821 (40,000 ل.س)
+                    <div class="action-buttons">
+                        <button class="btn btn-whatsapp" onclick="alert('تم التفعيل!')">قبول ✅</button>
+                        <button class="btn btn-primary" onclick="alert('تم الرفض')">رفض ❌</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="shamCashModal" class="modal">
+        <div class="modal-content">
+            <h3>💳 تأكيد الدفع عبر Sham Cash</h3>
+            <p id="modalPaymentInfo" style="margin:10px 0; color:var(--primary); font-weight:bold;"></p>
+            <div class="form-group"><label>رقم عملية التحويل</label><input type="text" id="txNumber" placeholder="مثال: 8472910"></div>
+            <div class="action-buttons">
+                <button class="btn btn-whatsapp" onclick="confirmShamCash()">تأكيد الإرسال</button>
+                <button class="btn btn-call" onclick="closeModal('shamCashModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addPartModal" class="modal">
+        <div class="modal-content">
+            <h3>➕ إضافة قطعة للكتالوج</h3>
+            <div class="form-group"><label>اسم القطعة</label><input type="text" id="customPartName"></div>
+            <div class="form-group"><label>القسم</label>
+                <select id="customPartCat">
+                    <option value="قطع الماكينة">قطع الماكينة</option>
+                    <option value="الكهربائيات">الكهربائيات</option>
+                    <option value="الأماتوصورات">الأماتوصورات</option>
+                    <option value="زينة وإكسسوارات">زينة وإكسسوارات</option>
+                </select>
+            </div>
+            <div class="form-group"><label>سعة المحرك</label><select id="customPartCC"><option value="125 CC">125 CC</option><option value="150 CC">150 CC</option></select></div>
+            <div class="form-group"><label>السعر (ل.س)</label><input type="number" id="customPartPrice" placeholder="0 للتواصل"></div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="saveCustomPart()">حفظ ونشر</button>
+                <button class="btn btn-call" onclick="closeModal('addPartModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sellIndPartModal" class="modal">
+        <div class="modal-content">
+            <h3>🔩 نشر قطعة أفرادية مستعملة</h3>
+            <div class="form-group"><label>اسم القطعة</label><input type="text" id="indPartName" placeholder="مثال: شكمون بارت مستعمل"></div>
+            <div class="form-group"><label>السعر الإلزامي (ل.س)</label><input type="number" id="indPartPrice" placeholder="مثال: 150000"></div>
+            <div class="form-group"><label>الباقة (Sham Cash)</label>
+                <select id="indPartPkg">
+                    <option value="5000">قطعة واحدة (5,000 ل.س)</option>
+                    <option value="15000">باقة 10 قطع (15,000 ل.س)</option>
+                </select>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="closeModal('sellIndPartModal'); openShamCashModal(document.getElementById('indPartPkg').value, 'نشر قطعة أفرادية')">متابعة للدفع</button>
+                <button class="btn btn-call" onclick="closeModal('sellIndPartModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="openSection('sec-home')"><span>🏠</span>الرئيسية</div>
+        <div class="nav-item" onclick="openSection('sec-buy-bike')"><span>🏍️</span>الدراجات</div>
+        <div class="nav-item" onclick="openSection('sec-parts')"><span>⚙️</span>القطع</div>
+        <div class="nav-item" onclick="openSection('sec-maintenance')"><span>🔧</span>الصيانة</div>
+        <div class="nav-item" onclick="openSection('sec-dashboard')"><span>👤</span>لوحتي</div>
+    </nav>
+
+       <script src="https://unpkg.com /@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+</body>
+</html>
