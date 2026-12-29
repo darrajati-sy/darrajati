@@ -1,6 +1,7 @@
 const SUPABASE_URL = 'https://' + 'gqajfoupsiolnzvaumkx' + '.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_MJm85cJahyljSfUvnNIBhg_s3puqp-e';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
 
 let currentRole = 'user';
 let currentPartsTab = 'agencies';
@@ -25,7 +26,11 @@ async function loadCloudData() {
     renderAll();
 }
 
+
 function changeRole() {
+    currentRole = document.getElementById('roleSelect').value;
+localStorage.setItem('darrajati_role', currentRole);
+
     currentRole = document.getElementById('roleSelect').value;
     const names = { user: "حساب فردي", showroom: "صاحب معرض", agency: "وكالة / مركز", distributor: "موزع عام", maintenance: "مركز صيانة", admin: "الإدارة (Admin)" };
     document.getElementById('currentRoleName').innerText = names[currentRole];
@@ -189,9 +194,12 @@ async function saveCustomPart() {
     }]);
     document.getElementById('customPartName').value = '';
     closeModal('addPartModal');
+
     await loadCloudData();
     openSection('sec-parts');
 }
 
 function renderAll() { renderBikes(); renderShowrooms(); renderParts(); renderMaintenance(); }
+    const savedRole = localStorage.getItem('darrajati_role');
+if (savedRole) { document.getElementById('roleSelect').value = savedRole; changeRole(); }
 loadCloudData();
